@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presentación colaborativa</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js"></script>
+</head>
+<body>
+  <section id="vista-login" class="login">
+    <div class="login-card">
+      <h1>Presentación colaborativa</h1>
+      <p>Entra con tu cuenta para editar las diapositivas que tienes asignadas.</p>
+      <button id="btn-login" class="btn primario">Entrar con Google</button>
+    </div>
+  </section>
+
+  <section id="vista-sin-acceso" class="login" hidden>
+    <div class="login-card">
+      <h1>🔒 Acceso restringido</h1>
+      <p>La cuenta <strong id="correo-sin-acceso"></strong> no tiene acceso a esta presentación.</p>
+      <p class="meta">Pide al administrador que te agregue en “Personas” con este mismo correo.</p>
+      <button id="btn-salir-sin-acceso" class="btn">Salir</button>
+    </div>
+  </section>
+
+  <section id="vista-app" hidden>
+    <header class="barra">
+      <select id="sel-pres" aria-label="Presentación"></select>
+      <label class="btn primario admin-only">Cargar presentación (.pptx)<input type="file" id="archivo-pptx" accept=".pptx" hidden></label>
+      <button id="btn-personas" class="btn admin-only">Personas</button>
+      <button id="btn-borrar-pres" class="btn peligro admin-only">Eliminar presentación</button>
+      <span class="espacio"></span>
+      <button id="btn-pptx" class="btn">Descargar PPTX</button>
+      <span id="usuario" class="usuario"></span>
+      <button id="btn-salir" class="btn">Salir</button>
+    </header>
+    <div class="cuerpo">
+      <aside id="panel" class="panel"></aside>
+      <main id="deck" class="deck"></main>
+      <aside id="editor" class="panel editor"></aside>
+    </div>
+  </section>
+
+  <dialog id="dlg-personas">
+    <div class="form-personas">
+      <h3>Personas con acceso</h3>
+      <p class="meta">Solo las personas de esta lista pueden entrar. Usa el correo con el que entran a Google (Gmail o correo de empresa con cuenta de Google).</p>
+      <form id="form-persona" class="fila-persona">
+        <input name="nombre" placeholder="Nombre" required>
+        <input name="email" type="email" placeholder="correo@ejemplo.com" required>
+        <button class="btn primario">Agregar</button>
+      </form>
+      <ul id="lista-personas" class="lista-personas"></ul>
+      <div class="acciones">
+        <button type="button" class="btn" id="btn-cerrar-personas">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-nueva">
+    <form id="form-nueva" class="form-nueva">
+      <h3 id="titulo-nueva">Nueva diapositiva</h3>
+
+      <label>1. Diseño</label>
+      <select name="diseno"></select>
+
+      <label>2. Tus datos <span class="meta">(como los tengas: texto, cifras, tabla copiada de Excel…)</span></label>
+      <textarea name="datos" rows="6" placeholder="Ej.: ene 120 asistentes, feb 98, mar 143; satisfacción 92%; meta trimestral 350…"></textarea>
+      <div class="zona-captura">
+        <strong>…o una captura</strong>: pégala con Cmd+V / Ctrl+V o <label class="enlace">elígela<input type="file" id="archivo-nueva" accept="image/*" hidden></label>
+        <div id="vista-captura" class="vista-captura"></div>
+      </div>
+      <label>Indicación para la IA <span class="meta">(opcional)</span></label>
+      <input name="indicacion" placeholder="Ej.: destaca el avance contra la meta; hazlo como tabla">
+      <div class="fila-botones">
+        <button type="button" class="btn primario" id="btn-generar-ia">✨ Ordenar con IA</button>
+        <button type="button" class="btn" id="btn-manual">Llenar a mano</button>
+      </div>
+      <div class="ayuda">Si solo pegas una captura y pulsas “Crear diapositiva”, la captura se coloca como imagen en la zona de contenido, con el título actual. Para que la IA la convierta en tabla o indicadores, pulsa “Ordenar con IA”.</div>
+      <div id="estado-ia" class="estado"></div>
+
+      <div id="paso-resultado" hidden>
+        <label>3. Revisa el contenido</label>
+        <select name="layout">
+          <option value="vinetas">Título y viñetas</option>
+          <option value="tabla">Tabla</option>
+          <option value="kpis">Indicadores (KPIs)</option>
+          <option value="imagen">Captura como imagen</option>
+        </select>
+        <div data-campo="titulo"><label>Título</label><input name="titulo"></div>
+        <div data-campo="vinetas"><label>Viñetas</label><textarea name="vinetas" rows="5"></textarea><div class="ayuda">Una por línea.</div></div>
+        <div data-campo="tabla"><label>Tabla</label><textarea name="tabla" rows="6"></textarea><div class="ayuda">Primera línea = encabezados. Columnas separadas con | (o pega directo de Excel).</div></div>
+        <div data-campo="kpis"><label>Indicadores</label><textarea name="kpis" rows="4"></textarea><div class="ayuda">Una por línea: valor | etiqueta (máx. 4).</div></div>
+        <div data-campo="nota"><label>Nota / fuente</label><input name="nota"></div>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn" id="btn-cancelar-nueva">Cancelar</button>
+        <button class="btn primario">Crear diapositiva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="cargando" class="cargando" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
